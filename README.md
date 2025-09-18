@@ -3,6 +3,11 @@ How to run?
 Start the application, then open terminal in the project root and run:
 curl.exe -s -X POST "http://localhost:8080/ingest/json/CARRIER_X/BOOKING" -H "Content-Type: application/json" --data-binary "@src/main/resources/samplesbooking.json" | jq .
 
+Mappings
+- JOLT and JSONATA mappings are defined in SeededDemoConfig.java
+-- You can override them at runtime by including a "mappingOverrides" object in the request body.
+- Sample booking JSON and sample booking schema is provided in the resources directory
+
 ---
 
 REST-only EDI PoC (Java 21 • Spring Boot 3 • Apache Camel • JOLT • JSONata)
