@@ -1,3 +1,10 @@
+
+How to run?
+Start the application, then open terminal in the project root and run:
+curl.exe -s -X POST "http://localhost:8080/ingest/json/CARRIER_X/BOOKING" -H "Content-Type: application/json" --data-binary "@src/main/resources/samplesbooking.json" | jq .
+
+---
+
 REST-only EDI PoC (Java 21 • Spring Boot 3 • Apache Camel • JOLT • JSONata)
 
 Goal: Tiny, runnable PoC demonstrating Apache Camel driving a JSON-only ingest → validate → JOLT transform → JSONata rules → delivery pipeline for runtime experimentation.
