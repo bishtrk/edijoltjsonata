@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemabooking.v1.json",
+  "title": "Canonical Booking",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "bookingId": { "type": "string" },
+    "pol": { "type": "string" },
+    "pod": { "type": "string" },
+    "totalWeight": { "type": ["number", "integer"] }
+  },
+  "required": ["bookingId", "pol", "pod", "totalWeight"]
+}
+

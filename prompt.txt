@@ -1,0 +1,125 @@
+# MASTER PROMPT — REST-ONLY EDI PoC (Java 21 • Spring Boot 3 • Apache Camel • JOLT • JSONata)
+
+Goal (single-sentence) produce a tiny, runnable PoC that demonstrates Apache Camel driving a JSON-only ingest → validate → JOLT transform → JSONata rules → delivery pipeline so you can experiment with dynamic mappings and transformations at runtime.
+
+Act as a senior SpringCamel engineer. Generate a runnable PoC repo that focuses only on showing how Camel, JOLT and JSONata interact — nothing else.
+
+---
+
+## Key changes  hard constraints (user requested)
+
+ Only JSON inputs — remove CSV entirely.
+ No persistence of any kind (no DB, no file write, no JSONL). All state is ephemeral and in-memory for the lifetime of the process; better the pipeline is purely synchronous and returns results immediately.
+ No template versioning — mapping templates are simple in-memory objects (seeded at startup for demo) or provided inline in a single request; do not implement versioning or history.
+ POJOs only when strictly necessary — avoid creating JPA-like domain models; prefer light DTOs or Maps unless a POJO simplifies wiring.
+ No Ops  admin APIs — do not implement adminmappinglookups management endpoints; the objective is runtime experimentation of mappings, not operations.
+ No tests required.
+ No persistence, no Docker DB, no docker-compose — keep `mvn spring-bootrun` (or Gradle) runnable locally.
+ Deliverables are minimal code, configs, a README showing example curl(s).
+
+---
+
+## What the PoC must include
+
+1. A tiny, runnable Maven (or Gradle) project for Java 21 + Spring Boot 3 + Apache Camel with these dependencies
+
+    Spring Boot Starter Web
+    Apache Camel (core, camel-spring-boot, camel-rest, camel-http)
+    JOLT (com.bazaarvoicejolt)
+    JSONata4Java
+    JSON Schema validator (networknt or everit)
+    Jackson (already present via Spring Boot)
+    (no DB drivers, no Spring Data, no JPA)
+
+2. Single primary endpoint (REST) to exercise the pipeline
+
+    `POST ingestjson{partner}{type}`
+
+      Request body JSON = either (A) canonical JSON OR (B) canonical JSON + `mappingOverrides` object containing `joltSpec` andor `jsonataExpr`.
+      Behavior
+
+       1. Accept JSON; create an ephemeral `runId` (UUID) for the response only.
+       2. Validate the incoming JSON against the bundled `schemabooking.v1.json` (failure produces a validation `logs` entry and `400` with `runId`).
+       3. Apply JOLT transform (if `joltSpec` exists from override or seeded mapping).
+       4. Apply JSONata expression (if present) to the JOLT result — allow the JSONata expression to refer to an injected `_lookup` object seeded at startup.
+       5. Return a synchronous JSON response
+
+          ```json
+          {
+            runId...,
+            statusDELIVEREDFAILEDVALIDATION_FAILED,
+            canonical { ... },        canonical after optional normalization
+            target { ... },           output after JOLT + JSONata
+            logs [ validation OK, applied jolt, applied jsonata, ... ]
+          }
+          ```
+      No persistence of message, no events table — logs are returned in the response only.
+
+3. In-memory seeded mapping & lookups (only for demo)
+
+    On startup, seed a single mapping object for `partner=CARRIER_X`, `type=BOOKING` in code (not an admin API). This seeded object must include
+
+      `joltSpec` (simple mapping from canonical → target).
+      `jsonataExpr` (example rule set `priority = HIGH` if `totalWeight  20000` else `NORMAL`, translate `polpod` using a seeded `ports` lookup).
+    Seed `ports` lookup as an in-memory Map (e.g., `SGSIN - Singapore`, etc.). Make this lookup available to JSONata as `_lookup.ports`.
+
+4. Validation
+
+    Include `schemabooking.v1.json` (minimal canonical schema).
+    Use a JSON Schema validator. If invalid, respond with `VALIDATION_FAILED`, include validation messages in `logs`, and do not apply JOLTJSONata.
+
+5. Transformation flow (explicit)
+
+    Canonical (input) → validate → jolt → jsonata → deliver (local no-op).
+    Provide clear Camel route(s) wiring this sequence so the user can inspect Camel usage (e.g., route builders, processors calling JOLTJSONata libs).
+    Keep route code small and commented, showing how to plug alternate JOLT specs or JSONata expressions at runtime (via request body `mappingOverrides`).
+
+6. Delivery
+
+    No external delivery treat the pipeline as successful if the transform completes; return `status DELIVERED`.
+    Optionally (config flag in `application.yml`) provide a local `devecho` endpoint that the pipeline can POST to for demonstration — still entirely inside the app and optional. If `echo` is disabled, pipeline stops at `DELIVERED`.
+
+7. Repository layout (minimal)
+
+   ```
+   pom.xml
+   srcmainjavacomexampleedi
+     ├─ config            (camel routes, app props)
+     ├─ ingest            (controller + route starter)
+     ├─ transform         (Jolt + JSONata helper classes)
+     ├─ demo              (seeded mapping + lookup provider)
+     └─ dev               (devecho controller)
+   srcmainresources
+     application.yml
+     schemabooking.v1.json
+     samplesbooking.json
+   README.md
+   ```
+
+    No `coredomain` with many POJOs — only minimal DTOs where convenient (e.g., `IngestRequest`, `PipelineResponse`).
+
+8. README
+
+    How to run (`mvn spring-bootrun`).
+    Example curl that
+
+      posts canonical JSON to `ingestjsonCARRIER_XBOOKING` (using the seeded mapping),
+      posts canonical JSON with `mappingOverrides` to test dynamic mapping,
+      shows sample responses.
+
+---
+
+## Implementation guidance for the code generator
+
+ Be explicit in code about where JOLT and JSONata are applied — show sample invocation and error handling (capture transform exceptions and include human-friendly messages in `logs`).
+ Keep Camel code idiomatic use `RouteBuilder` with clearly named steps, `doTrydoCatch` for stage-level failure logging, `bean``processor` to call validators and transformers.
+ No persistence wiring — remove any DAOrepoJPA code.
+ No admin APIs — do not create endpoints to manage mappingslookups at runtime. Only the ingest endpoint(s) and an optional `devecho`.
+ One seeded mapping only — show clearly in code where to change the seed for experimentation.
+ Return full logs and both canonical + transformed payloads in the HTTP response so users can immediately iterate.
+
+---
+
+## Final instruction (one line to paste into generator)
+
+Generate a complete runnable repo now (code + `application.yml` + `schemabooking.v1.json` + `samplesbooking.json` + README) implementing the exact spec above, focusing strictly on demonstrating Camel → JOLT → JSONata dynamic transform pipelines with no persistence, no admin APIs, no CSV, no template-versioning, and minimal POJOs.

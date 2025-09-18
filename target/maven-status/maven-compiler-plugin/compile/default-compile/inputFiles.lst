@@ -1,0 +1,10 @@
+C:\work\ai\poc\edibasic\src\main\java\com\example\edi\config\IngestRouteBuilder.java
+C:\work\ai\poc\edibasic\src\main\java\com\example\edi\demo\SeededDemoConfig.java
+C:\work\ai\poc\edibasic\src\main\java\com\example\edi\demo\SeededMappingRegistry.java
+C:\work\ai\poc\edibasic\src\main\java\com\example\edi\dev\DevEchoController.java
+C:\work\ai\poc\edibasic\src\main\java\com\example\edi\EdiBasicApplication.java
+C:\work\ai\poc\edibasic\src\main\java\com\example\edi\ingest\IngestController.java
+C:\work\ai\poc\edibasic\src\main\java\com\example\edi\ingest\PipelineResponse.java
+C:\work\ai\poc\edibasic\src\main\java\com\example\edi\ingest\ValidationProcessor.java
+C:\work\ai\poc\edibasic\src\main\java\com\example\edi\transform\JoltTransformer.java
+C:\work\ai\poc\edibasic\src\main\java\com\example\edi\transform\JsonataTransformer.java

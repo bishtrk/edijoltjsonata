@@ -1,0 +1,17 @@
+server:
+  port: 8080
+
+# Optional local echo delivery inside the app
+devecho:
+  enabled: false
+  url: "http://localhost:${server.port}/devecho"
+
+spring:
+  main:
+    banner-mode: "off"
+
+logging:
+  level:
+    root: INFO
+    org.apache.camel: INFO
+

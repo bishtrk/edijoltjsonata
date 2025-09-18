@@ -1,0 +1,10 @@
+com\example\edi\demo\SeededMappingRegistry$Mapping.class
+com\example\edi\EdiBasicApplication.class
+com\example\edi\config\IngestRouteBuilder.class
+com\example\edi\dev\DevEchoController.class
+com\example\edi\demo\SeededMappingRegistry.class
+com\example\edi\ingest\ValidationProcessor.class
+com\example\edi\transform\JoltTransformer.class
+com\example\edi\transform\JsonataTransformer.class
+com\example\edi\demo\SeededDemoConfig.class
+com\example\edi\ingest\PipelineResponse.class
